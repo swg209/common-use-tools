@@ -1,65 +1,159 @@
-import Image from "next/image";
+'use client'
+
+import { useState, useMemo } from 'react'
+import { Clock, FileCode, Braces, Calendar } from 'lucide-react'
+import Layout from '@/components/Layout'
+import ToolCard from '@/components/ToolCard'
+import { cn } from '@/lib/utils'
+
+// 工具数据
+const tools = [
+  {
+    id: 'cron-expression',
+    name: 'Cron表达式生成器',
+    description: '可视化生成和解析Cron表达式，支持秒级精度，提供常用模板和实时预览功能。',
+    icon: Calendar,
+    tags: ['定时任务', 'Cron', '调度'],
+    category: 'time',
+    featured: true,
+    lastUsed: new Date('2024-01-15'),
+    href: '/tools/cron-generator'
+  },
+  {
+    id: 'yml-to-properties',
+    name: 'YAML转Properties',
+    description: '在YAML和Properties格式之间进行转换，支持批量处理和格式验证。',
+    icon: FileCode,
+    tags: ['格式转换', 'YAML', 'Properties'],
+    category: 'format',
+    featured: false,
+    href: '/tools/yaml-to-properties'
+  },
+  {
+    id: 'timestamp',
+    name: '时间戳转换器',
+    description: '时间戳与日期时间的双向转换，支持多种时间格式和时区转换。',
+    icon: Clock,
+    tags: ['时间戳', '日期转换', '时区'],
+    category: 'time',
+    featured: true,
+    lastUsed: new Date('2024-01-14'),
+    href: '/tools/timestamp-converter'
+  },
+  {
+    id: 'json-formatter',
+    name: 'JSON格式化工具',
+    description: 'JSON数据的格式化、压缩、验证和美化，支持语法高亮和错误提示。',
+    icon: Braces,
+    tags: ['JSON', '格式化', '验证'],
+    category: 'format',
+    featured: false,
+    href: '/tools/json-formatter'
+  }
+]
 
 export default function Home() {
+  const [selectedCategory, setSelectedCategory] = useState('all')
+  const [searchQuery, setSearchQuery] = useState('')
+
+  // 过滤工具
+  const filteredTools = useMemo(() => {
+    let filtered = tools
+
+    // 按分类过滤
+    if (selectedCategory !== 'all') {
+      filtered = filtered.filter(tool => tool.category === selectedCategory)
+    }
+
+    // 按搜索关键词过滤
+    if (searchQuery.trim()) {
+      const query = searchQuery.toLowerCase()
+      filtered = filtered.filter(tool => 
+        tool.name.toLowerCase().includes(query) ||
+        tool.description.toLowerCase().includes(query) ||
+        tool.tags.some(tag => tag.toLowerCase().includes(query))
+      )
+    }
+
+    return filtered
+  }, [selectedCategory, searchQuery])
+
+  const handleToolClick = (toolId: string) => {
+    // 这里后续会导航到具体的工具页面
+    console.log('打开工具:', toolId)
+    alert(`即将打开工具: ${tools.find(t => t.id === toolId)?.name}`)
+  }
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <Layout
+      selectedCategory={selectedCategory}
+      onCategorySelect={setSelectedCategory}
+      onSearch={setSearchQuery}
+      searchQuery={searchQuery}
+    >
+      <div className="space-y-6">
+        {/* 页面标题 */}
+        <div className="space-y-2">
+          <h1 className="text-2xl lg:text-3xl font-bold text-text-primary">
+            {selectedCategory === 'all' ? '全部工具' : getCategoryName(selectedCategory)}
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="text-text-secondary">
+            {searchQuery ? (
+              <>找到 <span className="font-medium text-primary">{filteredTools.length}</span> 个相关工具</>
+            ) : (
+              <>共 <span className="font-medium text-primary">{filteredTools.length}</span> 个工具可用</>
+            )}
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        {/* 搜索结果为空 */}
+        {filteredTools.length === 0 && (
+          <div className="text-center py-12">
+            <div className="w-16 h-16 mx-auto mb-4 bg-bg-secondary rounded-full flex items-center justify-center">
+              <FileCode className="w-8 h-8 text-text-muted" />
+            </div>
+            <h3 className="text-lg font-medium text-text-primary mb-2">
+              {searchQuery ? '未找到相关工具' : '暂无工具'}
+            </h3>
+            <p className="text-text-secondary">
+              {searchQuery ? '尝试使用其他关键词搜索' : '敬请期待更多工具'}
+            </p>
+          </div>
+        )}
+
+        {/* 工具网格 */}
+        {filteredTools.length > 0 && (
+          <div className={cn(
+            "grid gap-6",
+            "grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+          )}>
+            {filteredTools.map((tool) => (
+              <ToolCard
+                key={tool.id}
+                tool={tool}
+                onClick={handleToolClick}
+              />
+            ))}
+          </div>
+        )}
+
+        {/* 底部信息 */}
+        <div className="mt-12 pt-8 border-t border-border">
+          <div className="text-center text-sm text-text-muted space-y-2">
+            <p>开发工具集 - 提高开发效率的实用工具</p>
+            <p>持续更新中，欢迎反馈建议</p>
+          </div>
         </div>
-      </main>
-    </div>
-  );
+      </div>
+    </Layout>
+  )
+}
+
+function getCategoryName(categoryId: string): string {
+  const categoryNames: Record<string, string> = {
+    'time': '时间工具',
+    'format': '格式转换',
+    'development': '开发工具'
+  }
+  return categoryNames[categoryId] || '全部工具'
 }
